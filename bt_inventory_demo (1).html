@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BT Technology Inventory Panel</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f2f2f2; }
+    h2 { color: #333; }
+    input, button, select { margin: 5px; padding: 8px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; background: white; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    .section { background: white; padding: 20px; margin-top: 20px; border-radius: 10px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+
+  <h2>🔐 BT Technology – Admin Panel (Offline Demo)</h2>
+
+  <div class="section">
+    <h3>📦 Add Product (Purchase Entry)</h3>
+    <input type="text" id="productName" placeholder="Product Name" />
+    <input type="number" id="productQty" placeholder="Quantity" />
+    <input type="number" id="productPrice" placeholder="Purchase Price" />
+    <button onclick="addProduct()">Add</button>
+  </div>
+
+  <div class="section">
+    <h3>🛍 Sales Entry</h3>
+    <select id="saleProduct"></select>
+    <input type="number" id="saleQty" placeholder="Quantity" />
+    <input type="number" id="salePrice" placeholder="Sale Price" />
+    <button onclick="addSale()">Sell</button>
+  </div>
+
+  <div class="section">
+    <h3>📊 Store Summary</h3>
+    <p id="summary"></p>
+  </div>
+
+  <div class="section">
+    <h3>📦 Product Stock</h3>
+    <table id="productTable">
+      <tr><th>Name</th><th>Qty</th><th>Purchase Price</th><th>Total Cost</th></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>🛍 Sales Report</h3>
+    <table id="salesTable">
+      <tr><th>Name</th><th>Qty</th><th>Sale Price</th><th>Total Sale</th></tr>
+    </table>
+  </div>
+
+  <script>
+    let products = [];
+    let sales = [];
+
+    function addProduct() {
+      const name = document.getElementById('productName').value;
+      const qty = parseInt(document.getElementById('productQty').value);
+      const price = parseFloat(document.getElementById('productPrice').value);
+      if (!name || qty <= 0 || price <= 0) return alert("Fill all fields properly.");
+      products.push({ name, qty, price });
+      updateProductTable();
+      updateSummary();
+      populateSaleDropdown();
+    }
+
+    function addSale() {
+      const name = document.getElementById('saleProduct').value;
+      const qty = parseInt(document.getElementById('saleQty').value);
+      const price = parseFloat(document.getElementById('salePrice').value);
+      if (!name || qty <= 0 || price <= 0) return alert("Fill all fields properly.");
+      sales.push({ name, qty, price });
+      updateSalesTable();
+      updateSummary();
+    }
+
+    function updateProductTable() {
+      const table = document.getElementById('productTable');
+      table.innerHTML = "<tr><th>Name</th><th>Qty</th><th>Purchase Price</th><th>Total Cost</th></tr>";
+      products.forEach(p => {
+        table.innerHTML += `<tr><td>${p.name}</td><td>${p.qty}</td><td>${p.price}</td><td>${(p.qty * p.price).toFixed(2)}</td></tr>`;
+      });
+    }
+
+    function updateSalesTable() {
+      const table = document.getElementById('salesTable');
+      table.innerHTML = "<tr><th>Name</th><th>Qty</th><th>Sale Price</th><th>Total Sale</th></tr>";
+      sales.forEach(s => {
+        table.innerHTML += `<tr><td>${s.name}</td><td>${s.qty}</td><td>${s.price}</td><td>${(s.qty * s.price).toFixed(2)}</td></tr>`;
+      });
+    }
+
+    function updateSummary() {
+      let totalCost = products.reduce((sum, p) => sum + p.qty * p.price, 0);
+      let totalSale = sales.reduce((sum, s) => sum + s.qty * s.price, 0);
+      document.getElementById('summary').innerText = `Total Purchase: ৳${totalCost.toFixed(2)} | Total Sales: ৳${totalSale.toFixed(2)} | Balance: ৳${(totalSale - totalCost).toFixed(2)}`;
+    }
+
+    function populateSaleDropdown() {
+      const dropdown = document.getElementById('saleProduct');
+      dropdown.innerHTML = "";
+      products.forEach(p => {
+        dropdown.innerHTML += `<option value="${p.name}">${p.name}</option>`;
+      });
+    }
+  </script>
+
+</body>
+</html>
